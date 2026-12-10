@@ -1,0 +1,22 @@
+#!/usr/bin/env zsh
+
+emulate -LR zsh
+
+source "../lib/lexer.zsh"
+source "../lib/parser.zsh"
+
+main() {
+  # Make sure the user passed a file argument and that the file actually exists (-f)
+
+  if (( $# == 0 )) || [[ ! -f "$1" ]]; then
+    print -u2 "usage: ${0:t} <file.toml>"
+    return 1
+  fi
+
+  # read file
+
+  # tokenise (lex)
+
+  # parse
+}
+main "$@"
