@@ -3,11 +3,12 @@ parse() {
   local table=""
   local i=1
   local count # = what
+  # TODO: Find out what count is here
 
   while ((i <= count)); do
-    # grab stuff
+    # TODO: grab stuff
 
-    # case "$type" in something something
+    # TODO: case "$type" in something something
 
-    # not sure what to do here
+    # TODO: not sure what to do here
 }

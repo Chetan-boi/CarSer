@@ -4,19 +4,19 @@ lex() {
 
   local line
   for line in "${(@f)input}"; do
-    # strip whitespace
+    # TODO: strip whitespace
 
-    # Skip blank lines
+    # TODO: Skip blank lines
 
-    # skip comments
+    # TODO: skip comments
 
-    # Make sure TOML syntax
+    # TODO: Make sure TOML syntax
 
-    # check for [Section-name]
+    # TODO: check for [Section-name]
 
-    # check for key = value
+    # TODO: check for key = value
 
-    # If doesnt match then error
+    # TODO: If doesnt match then error
     else 
       print -u2 "Syntax error: $line"
       return 1

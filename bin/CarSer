@@ -6,17 +6,17 @@ source "../lib/lexer.zsh"
 source "../lib/parser.zsh"
 
 main() {
-  # Make sure the user passed a file argument and that the file actually exists (-f)
+  # TODO: Make sure the user passed a file argument and that the file actually exists (-f)
 
   if (( $# == 0 )) || [[ ! -f "$1" ]]; then
     print -u2 "usage: ${0:t} <file.toml>"
     return 1
   fi
 
-  # read file
+  # TODO: read file
 
-  # tokenise (lex)
+  # TODO: tokenise (lex)
 
-  # parse
+  # TODO: parse
 }
-main "$@"
+# main "$@"
