@@ -1,5 +1,4 @@
 # CarSer
-
 A TOML parser wirtten from scratch in pure Zsh
 
 # Installation
@@ -11,14 +10,6 @@ chmod +x bin/CarSer
 
 ln -sf "bin/CarSer" ~/.local/bin/carser
 ```
-
-or 
-```Zsh
-./bin/carser path/to/config.toml
-```
-
-if you dont want to `install`
-
 
 # Usage
 Given a simple config.toml
@@ -40,6 +31,9 @@ carser config.toml
 ```
 
 Output :
-<!-- TODO: Write output -->
 ```text
+database.enabled = true
+database.host = "127.0.0.1"
+database.port = 5432
+title = "TCP Server"
 ```

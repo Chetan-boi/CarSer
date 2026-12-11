@@ -1,9 +1,7 @@
-# sample config
-name = "carser"
-
-[server]
-host = "localhost"
-port = 8080
+# Server Configuration
+title = "TCP Server"
 
 [database]
-user = admin
+host = "127.0.0.1"
+port = 5432
+enabled = true
