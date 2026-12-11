@@ -2,21 +2,27 @@
 
 emulate -LR zsh
 
-source "../lib/lexer.zsh"
-source "../lib/parser.zsh"
+source "lib/lexer.zsh"
+source "lib/parser.zsh"
 
 main() {
-  # TODO: Make sure the user passed a file argument and that the file actually exists (-f)
-
+  # NOTE: Make sure arguments are passed
   if (( $# == 0 )) || [[ ! -f "$1" ]]; then
     print -u2 "usage: ${0:t} <file.toml>"
     return 1
   fi
 
-  # TODO: read file
+  # NOTE: Make sure the user passed a file argument and that the file actually exists (-f)
 
-  # TODO: tokenise (lex)
+  # NOTE: read file
+  local content="$(<"$1")"
 
-  # TODO: parse
+  # NOTE: tokenise (lex)
+  lex "$content" || return 1
+
+  # NOTE: parse
+  parse || return 1
+
+  # TODO: print
 }
-# main "$@"
+main "$@"

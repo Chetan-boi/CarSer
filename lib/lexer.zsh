@@ -1,22 +1,39 @@
 lex() {
   local input="$1"
-  tokens=()
+  typeset -ga tokens=()
+  local line name key value
+  setopt local_options extended_glob
 
-  local line
   for line in "${(@f)input}"; do
-    # TODO: strip whitespace
+    # NOTE: Trim leading/trailing whitespace
+    line="${line##[[:space:]]#}" 
+    line="${line%%[[:space:]]#}"
 
-    # TODO: Skip blank lines
+    # NOTE: Skip blank lines, comments
+    [[ -z $line || $line == '#'* ]] && continue
+    
+    if [[ $line == '['*']' ]]; then
+      # FIXME: Whatif [a b] or [] 
+      name="${line#\[}"     # Drop [
+      name="${name%\]}"     # Drop ]
+      tokens+=("TABLE:$name")
+    
+    # NOTE: check for key = value
+    elif [[ $line == *=* ]]; then
+      key="${line%%=*}"       # before =
+      value="${line#*=}"      # after  =
 
-    # TODO: skip comments
+      # NOTE: Trim around = sign
+      key="${key%%[[:space:]]#}"
+      value="${value##[[:space:]]#}"
 
-    # TODO: Make sure TOML syntax
+      if [[ -z $key ]]; then
+        print -u2 "Missing key: $line"
+        return 1
+      fi
+      tokens+=("KEY:$key" "VALUE:$value")
 
-    # TODO: check for [Section-name]
-
-    # TODO: check for key = value
-
-    # TODO: If doesnt match then error
+    # NOTE: If doesnt match then error
     else 
       print -u2 "Syntax error: $line"
       return 1
