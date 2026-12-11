@@ -24,5 +24,8 @@ main() {
   parse || return 1
 
   # TODO: print
+  for k in "${(@ko)DATA}"; do
+    print -r -- "$k = $DATA[$k]"
+  done
 }
 main "$@"
