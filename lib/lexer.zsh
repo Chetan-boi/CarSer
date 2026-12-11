@@ -13,9 +13,16 @@ lex() {
     [[ -z $line || $line == '#'* ]] && continue
     
     if [[ $line == '['*']' ]]; then
-      # FIXME: Whatif [a b] or [] 
       name="${line#\[}"     # Drop [
       name="${name%\]}"     # Drop ]
+      name="${name##[[:space:]]#}" 
+      name="${name%%[[:space:]]#}"
+
+      if [[ -z $name || $name == *([[:space:]]|\[|\])* ]]; then
+        print -u2 "Invalid table header: $line"
+        return 1
+      fi
+
       tokens+=("TABLE:$name")
     
     # NOTE: check for key = value

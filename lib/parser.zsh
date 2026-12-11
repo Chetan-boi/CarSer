@@ -3,7 +3,7 @@ parse() {
   local table=""
   local i=1
   local count=${#tokens}
-  local tok next type payload key value
+  local tok next type payload
 
   while ((i <= count)); do
     # NOTE: grab stuff
@@ -17,7 +17,8 @@ parse() {
       (( i += 1))
 
     elif [[ $type == KEY ]]; then
-      full_key="$payload"
+      # FIXME: What if Value is empty
+      local full_key="$payload"
       [[ -n $table ]] && full_key="$table.$payload"
 
       DATA[$full_key]="${next#VALUE:}"

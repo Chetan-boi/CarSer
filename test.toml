@@ -1,7 +1,7 @@
 # Server Configuration
 title = "TCP Server"
 
-[database]
+[database here]
 host = "127.0.0.1"
 port = 5432
 enabled = true
