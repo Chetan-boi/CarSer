@@ -2,8 +2,9 @@
 
 emulate -LR zsh
 
-source "lib/lexer.zsh"
-source "lib/parser.zsh"
+root="${0:A:h:h}"
+source "$root/lib/lexer.zsh"
+source "$root/lib/parser.zsh"
 
 main() {
   # NOTE: Make sure arguments are passed
@@ -23,7 +24,6 @@ main() {
   # NOTE: parse
   parse || return 1
 
-  # TODO: print
   for k in "${(@ko)DATA}"; do
     # TODO: Make output coloured
     print -r -- "$k = $DATA[$k]"
