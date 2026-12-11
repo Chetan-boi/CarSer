@@ -25,6 +25,7 @@ main() {
 
   # TODO: print
   for k in "${(@ko)DATA}"; do
+    # TODO: Make output coloured
     print -r -- "$k = $DATA[$k]"
   done
 }

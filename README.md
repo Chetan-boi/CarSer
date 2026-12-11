@@ -1,6 +1,9 @@
 # CarSer
 A TOML parser wirtten from scratch in pure Zsh
 
+# Features
+<!-- TODO: Write features here -->
+
 # Installation
 
 ```Zsh

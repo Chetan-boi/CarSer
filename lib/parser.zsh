@@ -21,11 +21,13 @@ parse() {
       local full_key="$payload"
       [[ -n $table ]] && full_key="$table.$payload"
 
+      # TODO: Determine value type
       DATA[$full_key]="${next#VALUE:}"
       (( i += 2 ))
 
     else
-      print -u2 "Parse error: unexpected token '${tokens[i]}'"
+      print -u2 "Parse error: unexpected token '${tokens[i]}'" # TODO: Have descriptive errors like line number
+
       return 1
     fi
   done

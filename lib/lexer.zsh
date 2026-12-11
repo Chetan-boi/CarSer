@@ -19,7 +19,7 @@ lex() {
       name="${name%%[[:space:]]#}"
 
       if [[ -z $name || $name == *([[:space:]]|\[|\])* ]]; then
-        print -u2 "Invalid table header: $line"
+        print -u2 "Invalid table header: $line" # TODO: Have descriptive errors like line number
         return 1
       fi
 
@@ -35,14 +35,18 @@ lex() {
       value="${value##[[:space:]]#}"
 
       if [[ -z $key ]]; then
-        print -u2 "Missing key: $line"
+        print -u2 "Missing key: $line" # TODO: Have descriptive errors like line number
         return 1
       fi
+      # TODO: Missing Value
+      # TODO: Remove Quotes
+      # TODO: Ignore Inline comments
       tokens+=("KEY:$key" "VALUE:$value")
 
     # NOTE: If doesnt match then error
     else 
-      print -u2 "Syntax error: $line"
+      print -u2 "Syntax error: $line" # TODO: Have descriptive errors like line number
+
       return 1
     fi
   done
