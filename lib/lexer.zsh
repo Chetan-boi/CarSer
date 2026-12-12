@@ -38,7 +38,12 @@ lex() {
         print -u2 "Missing key: $line" # TODO: Have descriptive errors like line number
         return 1
       fi
-      # TODO: Missing Value
+
+      if [[ -z $value ]]; then
+        print -u2 "Missing value: $line"
+        return 1
+      fi
+        
       # TODO: Remove Quotes
       # TODO: Ignore Inline comments
       tokens+=("KEY:$key" "VALUE:$value")
