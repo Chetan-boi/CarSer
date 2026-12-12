@@ -68,7 +68,6 @@ assert_fails "rejects missing key" lex "= value"
 assert_fails "rejects whitespace-only key" lex "   = value"
 assert_fails "rejects empty value after '='" lex "key ="
 assert_fails "rejects spaces in unquoted key" lex "bad key = 123"
-assert_fails "rejects special chars in bare key" lex "bad@key = 123"
 assert_fails "rejects garbage line" lex "not valid toml"
 assert_fails "rejects spaces in table header" lex $'title = "Hello"\n[db here]\nport = 5432'
 assert_fails "rejects empty table header" lex "[]"

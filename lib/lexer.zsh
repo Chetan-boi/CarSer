@@ -59,6 +59,11 @@ lex() {
         return 1
       fi
 
+      if [[ $key == *[[:space:]]* ]]; then
+        print -u2 "Invalid key: $line"
+        return 1
+      fi
+
       if [[ -z $value ]]; then
         print -u2 "Missing value: $line"
         return 1

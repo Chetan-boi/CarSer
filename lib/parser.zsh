@@ -1,6 +1,7 @@
 parse() {
   typeset -gA DATA=()
   local table=""
+  local -A seen_tables=()
   local i=1
   local count=${#tokens}
   local tok next type payload
@@ -13,6 +14,11 @@ parse() {
     next="${tokens[i+1]}"
 
     if [[ $type == TABLE ]]; then
+      if [[ -v seen_tables[$payload] ]]; then
+        print -u2 "Redifined table: [$payload]"
+        return 1
+      fi
+      seen_tables[$payload]=1
       table="$payload"
       (( i += 1))
 
@@ -24,6 +30,11 @@ parse() {
 
       local full_key="$payload"
       [[ -n $table ]] && full_key="$table.$payload"
+
+      if [[ -v DATA[$full_key] ]]; then
+        print -u2 "Dupilcate Key: $full_key"
+        return 1
+      fi
 
       # TODO: Determine value type
       DATA[$full_key]="${next#VALUE:}"
