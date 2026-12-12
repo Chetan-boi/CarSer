@@ -63,7 +63,8 @@ lex() {
         print -u2 "Missing value: $line"
         return 1
       fi
-        
+
+      # TODO: Check for unclosed QUOTES
       # TODO: Remove Quotes
       tokens+=("KEY:$key" "VALUE:$value")
 

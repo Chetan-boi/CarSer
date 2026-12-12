@@ -17,7 +17,11 @@ parse() {
       (( i += 1))
 
     elif [[ $type == KEY ]]; then
-      # FIXME: What if Value is empty
+      if [[ $next != VALUE:* ]]; then
+        print -u2 "Parse Error: key $payload has no value"
+        return 1
+      fi
+
       local full_key="$payload"
       [[ -n $table ]] && full_key="$table.$payload"
 

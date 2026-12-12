@@ -29,6 +29,7 @@ assert_fails() {
 }
 
 convert_text_to_toml() {
+  typeset -gA DATA=()
   lex "$1" && parse
 }
 
