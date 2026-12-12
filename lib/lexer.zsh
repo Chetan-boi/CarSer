@@ -65,7 +65,6 @@ lex() {
       fi
 
       local quote_count=0
-      local pos
       for (( pos = 1; pos <= ${#value}; pos++ )); do
         if [[ ${value[pos]} == '"' ]]; then
           (( quote_count++ ))
