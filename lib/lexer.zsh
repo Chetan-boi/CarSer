@@ -64,7 +64,19 @@ lex() {
         return 1
       fi
 
-      # TODO: Check for unclosed QUOTES
+      local quote_count=0
+      local pos
+      for (( pos = 1; pos <= ${#value}; pos++ )); do
+        if [[ ${value[pos]} == '"' ]]; then
+          (( quote_count++ ))
+        fi 
+      done
+
+      if (( quote_count % 2 == 1 )); then
+        print -u2 "Unclosed Quote: $line"
+        return 1
+      fi
+
       # TODO: Remove Quotes
       tokens+=("KEY:$key" "VALUE:$value")
 
