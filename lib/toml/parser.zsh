@@ -1,4 +1,4 @@
-parse() {
+toml_parse() {
   typeset -gA DATA=()
   local table=""
   local -A seen_tables=()

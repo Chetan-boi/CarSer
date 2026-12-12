@@ -16,7 +16,7 @@ strip_comment() {
   REPLY="${input%%[[:space:]]#}"
 }
 
-lex() {
+toml_lex() {
   local input="$1"
   typeset -ga tokens=() token_lines=()
   local line name key value

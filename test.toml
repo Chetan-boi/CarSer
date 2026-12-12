@@ -1,7 +1,7 @@
 # Server Configuration
 title = "TCP Server"
 
-[database Hello]
+["database Hello"]
 host = "127.0.0.1 is the host" # Ignore this
 port = 5432
 "here enabled" = true

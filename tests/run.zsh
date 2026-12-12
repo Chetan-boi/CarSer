@@ -1,7 +1,8 @@
 #!/usr/bin/env zsh
 
-source "lib/lexer.zsh"
-source "lib/parser.zsh"
+root="${0:A:h:h}"
+source "$root/lib/toml/lexer.zsh"
+source "$root/lib/toml/parser.zsh"
 
 PASS=0
 FAIL=0
@@ -30,7 +31,7 @@ assert_fails() {
 
 convert_text_to_toml() {
   typeset -gA DATA=()
-  lex "$1" && parse
+  toml_lex "$1" && toml_parse
 }
 
 # --- Simple Key Value ---
@@ -61,20 +62,20 @@ assert_eq "preserves '=' inside value" '"https://example.com?a=1&b=2"' "$DATA[ur
 convert_text_to_toml $'color = "#ff00aa" # hex color'
 assert_eq "keeps '#' inside quotes while stripping trailing comment" '"#ff00aa"' "$DATA[color]"
 
-assert_fails "rejects unclosed double-quoted string" lex $'msg = "unterminated string'
+assert_fails "rejects unclosed double-quoted string" toml_lex $'msg = "unterminated string'
 
 # --- Syntax & Header Validation ---
-assert_fails "rejects missing key" lex "= value"
-assert_fails "rejects whitespace-only key" lex "   = value"
-assert_fails "rejects empty value after '='" lex "key ="
-assert_fails "rejects spaces in unquoted key" lex "bad key = 123"
-assert_fails "rejects garbage line" lex "not valid toml"
-assert_fails "rejects spaces in table header" lex $'title = "Hello"\n[db here]\nport = 5432'
-assert_fails "rejects empty table header" lex "[]"
-assert_fails "rejects whitespace-only table header" lex "[   ]"
-assert_fails "rejects array-of-tables syntax" lex "[[items]]"
-assert_fails "rejects multiple tables on one line" lex "[a] [b]"
-assert_fails "rejects unclosed table bracket" lex "[unclosed"
+assert_fails "rejects missing key" toml_lex "= value"
+assert_fails "rejects whitespace-only key" toml_lex "   = value"
+assert_fails "rejects empty value after '='" toml_lex "key ="
+assert_fails "rejects spaces in unquoted key" toml_lex "bad key = 123"
+assert_fails "rejects garbage line" toml_lex "not valid toml"
+assert_fails "rejects spaces in table header" toml_lex $'title = "Hello"\n[db here]\nport = 5432'
+assert_fails "rejects empty table header" toml_lex "[]"
+assert_fails "rejects whitespace-only table header" toml_lex "[   ]"
+assert_fails "rejects array-of-tables syntax" toml_lex "[[items]]"
+assert_fails "rejects multiple tables on one line" toml_lex "[a] [b]"
+assert_fails "rejects unclosed table bracket" toml_lex "[unclosed"
 
 # --- Duplicate Keys & Tables ---
 assert_fails "rejects duplicate key in same table" convert_text_to_toml $'a = 1\na = 2'
@@ -89,13 +90,13 @@ assert_eq "allows spaces in quoted table header" "1" "${DATA[\"my db\".port]}"
 
 # --- Token Stream Validation ---
 tokens=("VALUE:orphan")
-assert_fails "rejects leading orphan VALUE token" parse
+assert_fails "rejects leading orphan VALUE token" toml_parse
 
 tokens=("KEY:lonely")
-assert_fails "rejects KEY without trailing VALUE" parse
+assert_fails "rejects KEY without trailing VALUE" toml_parse
 
 tokens=("KEY:a" "KEY:b")
-assert_fails "rejects consecutive KEY tokens" parse
+assert_fails "rejects consecutive KEY tokens" toml_parse
 
 print "\nPassed: $PASS | Failed: $FAIL"
 (( FAIL == 0 ))

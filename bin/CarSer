@@ -3,8 +3,6 @@
 emulate -LR zsh
 
 root="${0:A:h:h}"
-source "$root/lib/lexer.zsh"
-source "$root/lib/parser.zsh"
 
 main() {
   # NOTE: Make sure arguments are passed
@@ -14,14 +12,28 @@ main() {
     return 1
   fi
 
+  local format
+  if [[ $1 == *.toml ]]; then
+    format="toml"
+  else
+    print -u2 "Unsupported file type: $1"
+    return 1
+  fi
+
+  source "$root/lib/$format/lexer.zsh"
+  source "$root/lib/$format/parser.zsh"
+
   # NOTE: read file
   local content="$(<"$1")"
 
+  local lexer="${format}_lex"
+  local parser="${format}_parse"
+
   # NOTE: tokenise (lex)
-  lex "$content" || return 1
+  $lexer "$content" || return 1
 
   # NOTE: parse
-  parse || return 1
+  $parser || return 1
 
   for k in "${(@ko)DATA}"; do
     # TODO: Make output coloured
