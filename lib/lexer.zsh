@@ -1,3 +1,21 @@
+strip_comment() {
+  local input="$1"
+  local in_quote=0
+  local i ch
+
+  for (( i = 1; i <= ${#input}; i++ )); do
+    ch="${input[$i]}"
+
+    if [[ "$ch" == '"' ]]; then
+      (( in_quote = !in_quote ))
+    elif [[ "$ch" == "#" ]] && (( ! in_quote )); then
+      input="${input[1,$((i - 1))]}"
+      break
+    fi
+  done
+  REPLY="${input%%[[:space:]]#}"
+}
+
 lex() {
   local input="$1"
   typeset -ga tokens=()
@@ -8,6 +26,8 @@ lex() {
     # NOTE: Trim leading/trailing whitespace
     line="${line##[[:space:]]#}" 
     line="${line%%[[:space:]]#}"
+    strip_comment "$line"
+    line="$REPLY"
 
     # NOTE: Skip blank lines, comments
     [[ -z $line || $line == '#'* ]] && continue
@@ -45,7 +65,6 @@ lex() {
       fi
         
       # TODO: Remove Quotes
-      # TODO: Ignore Inline comments
       tokens+=("KEY:$key" "VALUE:$value")
 
     # NOTE: If doesnt match then error
