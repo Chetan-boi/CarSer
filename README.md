@@ -2,16 +2,19 @@
 A TOML parser wirtten from scratch in pure Zsh
 
 # Features
-<!-- TODO: Write features here -->
+- Supports comments (Both inline and full-line)
+- Understands Quotes
+- Shows errors with line numbers
+- Catches duplicate keys and tables
 
 # Installation
 
 ```Zsh
-git clone [https://github.com/Chetan-boi/CarSer.git](https://github.com/Chetan-boi/CarSer.git)
+git clone https://github.com/Chetan-boi/CarSer.git
 cd CarSer
 chmod +x bin/CarSer
 
-ln -sf "bin/CarSer" ~/.local/bin/carser
+ln -sf "$PWD/bin/CarSer" ~/.local/bin/carser
 ```
 
 # Usage
@@ -28,7 +31,6 @@ enabled = true
 ```
 
 Run CarSer on this file 
-
 ```Zsh
 carser config.toml
 ```

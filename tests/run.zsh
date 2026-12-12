@@ -80,6 +80,13 @@ assert_fails "rejects unclosed table bracket" lex "[unclosed"
 assert_fails "rejects duplicate key in same table" convert_text_to_toml $'a = 1\na = 2'
 assert_fails "rejects redefining an existing table" convert_text_to_toml $'[db]\na = 1\n[db]\nb = 2'
 
+# --- Quoted Keys & Headers ---
+convert_text_to_toml $'"a b" = 1'
+assert_eq "allows spaces in quoted key" "1" "${DATA[\"a b\"]}"
+
+convert_text_to_toml $'["my db"]\nport = 1'
+assert_eq "allows spaces in quoted table header" "1" "${DATA[\"my db\".port]}"
+
 # --- Token Stream Validation ---
 tokens=("VALUE:orphan")
 assert_fails "rejects leading orphan VALUE token" parse

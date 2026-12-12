@@ -15,7 +15,7 @@ parse() {
 
     if [[ $type == TABLE ]]; then
       if [[ -v seen_tables[$payload] ]]; then
-        print -u2 "Redifined table: [$payload]"
+        print -u2 "Redefined table at line ${token_lines[i]} : [$payload]"
         return 1
       fi
       seen_tables[$payload]=1
@@ -24,7 +24,7 @@ parse() {
 
     elif [[ $type == KEY ]]; then
       if [[ $next != VALUE:* ]]; then
-        print -u2 "Parse Error: key $payload has no value"
+        print -u2 "Missing value at line ${token_lines[i]} : $payload"
         return 1
       fi
 
@@ -32,7 +32,7 @@ parse() {
       [[ -n $table ]] && full_key="$table.$payload"
 
       if [[ -v DATA[$full_key] ]]; then
-        print -u2 "Dupilcate Key: $full_key"
+        print -u2 "Duplicate key at line ${token_lines[i]} : $full_key"
         return 1
       fi
 
@@ -41,7 +41,7 @@ parse() {
       (( i += 2 ))
 
     else
-      print -u2 "Parse error: unexpected token '${tokens[i]}'" # TODO: Have descriptive errors like line number
+      print -u2 "Unexpected token at line ${token_lines[i]} : ${tokens[i]}"
 
       return 1
     fi

@@ -18,11 +18,13 @@ strip_comment() {
 
 lex() {
   local input="$1"
-  typeset -ga tokens=()
+  typeset -ga tokens=() token_lines=()
   local line name key value
   setopt local_options extended_glob
+  local line_no=0
 
   for line in "${(@f)input}"; do
+    (( line_no++ ))
     # NOTE: Trim leading/trailing whitespace
     line="${line##[[:space:]]#}" 
     line="${line%%[[:space:]]#}"
@@ -38,12 +40,23 @@ lex() {
       name="${name##[[:space:]]#}" 
       name="${name%%[[:space:]]#}"
 
-      if [[ -z $name || $name == *([[:space:]]|\[|\])* ]]; then
-        print -u2 "Invalid table header: $line" # TODO: Have descriptive errors like line number
+      if [[ -z $name ]]; then
+        print -u2 "Empty table header at line $line_no : $line"
+        return 1
+      fi
+
+      if [[ $name == *'['* || $name == *']'* ]]; then
+        print -u2 "Extra bracket in table header at line $line_no : $line"
+        return 1
+      fi
+
+      if [[ $name == *[[:space:]]* && $name != '"'*'"' ]]; then
+        print -u2 "Invalid table header at line $line_no, did you mean [\"$name\"]?"
         return 1
       fi
 
       tokens+=("TABLE:$name")
+      token_lines+=($line_no)
     
     # NOTE: check for key = value
     elif [[ $line == *=* ]]; then
@@ -55,17 +68,17 @@ lex() {
       value="${value##[[:space:]]#}"
 
       if [[ -z $key ]]; then
-        print -u2 "Missing key: $line" # TODO: Have descriptive errors like line number
+        print -u2 "Missing key at line $line_no : $line"
         return 1
       fi
 
-      if [[ $key == *[[:space:]]* ]]; then
-        print -u2 "Invalid key: $line"
+      if [[ $key == *[[:space:]]* && $key != '"'*'"' ]]; then
+        print -u2 "Invalid key at line $line_no : $line"
         return 1
       fi
 
       if [[ -z $value ]]; then
-        print -u2 "Missing value: $line"
+        print -u2 "Missing value at line $line_no : $line"
         return 1
       fi
 
@@ -77,16 +90,16 @@ lex() {
       done
 
       if (( quote_count % 2 == 1 )); then
-        print -u2 "Unclosed Quote: $line"
+        print -u2 "Unclosed quote at line $line_no : $line"
         return 1
       fi
 
-      # TODO: Remove Quotes
       tokens+=("KEY:$key" "VALUE:$value")
+      token_lines+=($line_no $line_no)
 
     # NOTE: If doesnt match then error
     else 
-      print -u2 "Syntax error: $line" # TODO: Have descriptive errors like line number
+      print -u2 "Syntax error at line $line_no : $line"
 
       return 1
     fi
