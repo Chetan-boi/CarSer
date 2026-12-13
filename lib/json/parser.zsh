@@ -3,7 +3,7 @@ json_parse() {
   local -a parents=()
   local i=1
   local count=${#tokens}
-  local tok
+  local tok next key=""
 
   if (( count == 0 )); then
     print -u2 "Empty JSON input"
@@ -11,15 +11,23 @@ json_parse() {
   fi
 
   while (( i <= count )); do
-    # TODO: Hande { } 
+    tok="${tokens[i]}"
+    next="${tokens[i+1]}"
+    if [[ $tok == "{" || $tok == "}" || $tok == "," ]]; then
+      (( i++ ))
     
-    # TODO: Key -> : -> Value
-    
-    # TODO: Build . joined key, store in data
-    
-    # TODO: ,
+    elif [[ $next == ":" ]]; then
+      key="${tok#STR:}"
+      (( i += 2 ))
 
-    print -u2 "Unexpected token at line ${token_lines[i]} : $tok"
-    return 1
+    elif [[ $key != "" ]]; then
+      DATA[$key]="${tok#STR:}"
+      key=""
+      (( i++ ))
+
+    else
+      print -u2 "Unexpected token at line ${token_lines[i]} : $tok"
+      return 1
+    fi
   done
 }
