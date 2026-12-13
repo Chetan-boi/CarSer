@@ -3,7 +3,7 @@ json_parse() {
   local -a parents=()
   local i=1
   local count=${#tokens}
-  local tok next key=""
+  local tok next key="" full_key p
 
   if (( count == 0 )); then
     print -u2 "Empty JSON input"
@@ -13,15 +13,36 @@ json_parse() {
   while (( i <= count )); do
     tok="${tokens[i]}"
     next="${tokens[i+1]}"
-    if [[ $tok == "{" || $tok == "}" || $tok == "," ]]; then
+    if [[ $tok == "{" ]]; then
+      if [[ $key != "" ]]; then
+        parents+=("$key") # going in
+        key=""
+      fi
       (( i++ ))
-    
+    elif [[ $tok == "}" ]]; then
+      if (( ${#parents} > 0 )); then
+        parents[-1]=() # coming out
+      fi
+      (( i++ ))
+    elif [[ $tok == "," ]]; then
+      (( i++ ))
     elif [[ $next == ":" ]]; then
       key="${tok#STR:}"
       (( i += 2 ))
 
     elif [[ $key != "" ]]; then
-      DATA[$key]="${tok#STR:}"
+      full_key=""
+      for p in "${parents[@]}"; do
+        full_key+="$p."
+      done
+      full_key+="$key"
+
+      if [[ -v DATA[$full_key] ]]; then
+        print -u2 "Duplicate key at line ${token_lines[i]} : $full_key"
+        return 1
+      fi
+
+      DATA[$full_key]="${tok#STR:}"
       key=""
       (( i++ ))
 
