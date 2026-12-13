@@ -1,8 +1,9 @@
 json_parse() {
   typeset -gA DATA=()
-  local -a path=()
+  local -a parents=()
   local i=1
   local count=${#tokens}
+  local tok
 
   if (( count == 0 )); then
     print -u2 "Empty JSON input"
