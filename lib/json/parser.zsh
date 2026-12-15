@@ -3,7 +3,7 @@ json_parse() {
   local -a parents=()
   local i=1
   local count=${#tokens}
-  local tok next key="" full_key p
+  local tok next key="" full_key p value
 
   if (( count == 0 )); then
     print -u2 "Empty JSON input"
@@ -29,8 +29,26 @@ json_parse() {
     elif [[ $next == ":" ]]; then
       key="${tok#STR:}"
       (( i += 2 ))
-
     elif [[ $key != "" ]]; then
+      value="${tok#STR:}"
+
+      if [[ $tok == "[" ]]; then
+        (( i++ ))
+        while (( i <= count )) && [[ ${tokens[i]} != "]" ]]; do
+          value+="${tokens[i]#STR:}"
+          if [[ ${tokens[i]} == "," ]]; then
+            value+=" "
+          fi
+          (( i++ ))
+        done
+
+        if (( i > count )); then
+          print -u2 "Unclosed list : $key"
+          return 1
+        fi
+        value+="]"
+      fi
+
       full_key=""
       for p in "${parents[@]}"; do
         full_key+="$p."
@@ -42,7 +60,7 @@ json_parse() {
         return 1
       fi
 
-      DATA[$full_key]="${tok#STR:}"
+      DATA[$full_key]="$value"
       key=""
       (( i++ ))
 
