@@ -3,10 +3,15 @@ json_parse() {
   local -a parents=()
   local i=1
   local count=${#tokens}
-  local tok next key="" full_key p value
+  local tok next key="" full_key p value depth=0
 
   if (( count == 0 )); then
     print -u2 "Empty JSON input"
+    return 1
+  fi
+
+  if [[ ${tokens[1]} != "{" ]]; then
+    print -u2 "JSON must start with { at line ${token_lines[1]} : ${tokens[1]#STR:}"
     return 1
   fi
 
@@ -18,13 +23,31 @@ json_parse() {
         parents+=("$key") # going in
         key=""
       fi
+      (( depth++ ))
       (( i++ ))
     elif [[ $tok == "}" ]]; then
+      if [[ $key != "" ]]; then
+        print -u2 "Missing value at line ${token_lines[i]} : $key"
+        return 1
+      fi
       if (( ${#parents} > 0 )); then
         parents[-1]=() # coming out
       fi
+      (( depth-- ))
+      if (( depth < 0 )); then
+        print -u2 "Extra } at line ${token_lines[i]}"
+        return 1
+      fi
       (( i++ ))
     elif [[ $tok == "," ]]; then
+      if [[ $key != "" ]]; then
+        print -u2 "Missing value at line ${token_lines[i]} : $key"
+        return 1
+      fi
+      if [[ $next == "}" ]]; then
+        print -u2 "Trailing comma at line ${token_lines[i]}"
+        return 1
+      fi
       (( i++ ))
     elif [[ $next == ":" ]]; then
       key="${tok#STR:}"
@@ -69,4 +92,8 @@ json_parse() {
       return 1
     fi
   done
+  if (( depth != 0 )); then
+    print -u2 "Error, { was never closed"
+    return 1
+  fi
 }
