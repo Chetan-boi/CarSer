@@ -1,21 +1,44 @@
+ini_strip_comment() {
+  local input="$1"
+  local in_quote=0
+  local i ch
+
+  for (( i = 1; i <= ${#input}; i++ )); do
+    ch="${input[$i]}"
+
+    # TODO: Track quotes, cut the line at ; or # when not inside quotes
+
+  done
+  REPLY="$input"
+}
+
 ini_lex() {
   local input="$1"
   typeset -ga tokens=() token_lines=()
-  local pos=1 line_no=1
-  local ch word str_buf
-  local len=${#input}
+  local line name key value
+  setopt local_options extended_glob
+  local line_no=0
 
-  while (( pos <= len )); do
-    ch="${input[$pos]}"
+  for line in "${(@f)input}"; do
+    (( line_no++ ))
 
     # TODO: Track line numbers and skip whitespace
 
-    # TODO: Differentiate Structures
+    # TODO: Strip comments (ini_strip_comment), skip blank lines
 
-    # TODO: Track characters and quotes
+    # TODO: Differentiate Structures
+    if [[ $line == '['*']' ]]; then
+      # TODO: [section] -> SECTION:name (spaces in name are allowed)
+
+    elif [[ $line == *[=:]* ]]; then
+      # TODO: key = value or key: value -> KEY:key VALUE:value
+
+      # TODO: Track characters and quotes
 
     # TODO: If reached here then invalid INI
-    print -u2 "Unexpected character '$ch' at line $line_no"
-    return 1
+    else
+      print -u2 "Syntax error at line $line_no : $line"
+      return 1
+    fi
   done
 }

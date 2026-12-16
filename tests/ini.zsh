@@ -8,7 +8,7 @@ convert_text_to_ini() {
 
 # --- INI ---
 convert_text_to_ini $'[server]\nport = 8080'
-assert_eq "init key in a section" "8080" "$DATA[server.port]"
+assert_eq "ini key in a section" "8080" "$DATA[server.port]"
 
 convert_text_to_ini 'name = car'
 assert_eq "ini key with no section" "car" "$DATA[name]"
@@ -17,7 +17,7 @@ convert_text_to_ini $'[server]\nhost = localhost\nport = 8080'
 assert_eq "ini first key in a section" "localhost" "$DATA[server.host]"
 assert_eq "ini second key in a section" "8080" "$DATA[server.port]"
 
-convert_text_to_ini $'[a]\nx = 1\b[b]\ny = 2'
+convert_text_to_ini $'[a]\nx = 1\n[b]\ny = 2'
 assert_eq "ini key in first section" "1" "$DATA[a.x]"
 assert_eq "ini reads key in second section" "2" "$DATA[b.y]"
 
@@ -31,8 +31,7 @@ convert_text_to_ini 'port: 8080'
 assert_eq "ini reads key with colon" "8080" "$DATA[port]"
 
 # --- INI: Errors ---
-convert_text_to_ini 'key ='
-assert_fails "ini reads an empty value" "" "$DATA[key]"
+assert_fails "ini rejects an empty value" convert_text_to_ini 'key ='
 assert_fails "ini rejects empty input" convert_text_to_ini ''
 assert_fails "ini rejects unclosed section" convert_text_to_ini '[server'
 assert_fails "ini rejects line with no =" convert_text_to_ini 'port 8080'
