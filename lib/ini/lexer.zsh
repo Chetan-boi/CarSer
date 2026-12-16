@@ -7,7 +7,12 @@ ini_strip_comment() {
     ch="${input[$i]}"
 
     # TODO: Track quotes, cut the line at ; or # when not inside quotes
-
+    if [[ "$ch" == '"' ]]; then
+      (( in_quote = !in_quote ))
+    elif [[ "$ch" == [';#'] ]] && (( ! in_quote )); then
+      input="${input[1,$((i - 1))]}"
+      break
+    fi
   done
   REPLY="$input"
 }
@@ -23,8 +28,14 @@ ini_lex() {
     (( line_no++ ))
 
     # TODO: Track line numbers and skip whitespace
+    line="${line##[[:space:]]#}"
+    line="$line%%[[:space:]]#"
 
     # TODO: Strip comments (ini_strip_comment), skip blank lines
+    ini_strip_comment "$line"
+    line="$REPLY"
+
+    [[ -z $line ]] && continue
 
     # TODO: Differentiate Structures
     if [[ $line == '['*']' ]]; then
