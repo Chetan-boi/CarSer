@@ -17,6 +17,8 @@ main() {
     format="toml"
   elif [[ $1 == *.json ]]; then
     format="json"
+  elif [[ $1 == *.ini ]]; then
+    format="ini"
   else
     print -u2 "Unsupported file type: $1"
     return 1
