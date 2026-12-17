@@ -1,0 +1,10 @@
+<config env="dev" version='1.0'>
+  <server>
+    <host>127.0.0.1</host>
+    <port>8080</port>
+    <ssl enabled="true" />
+  </server>
+  <database name="carser_db">
+    <timeout>30</timeout>
+  </database>
+</config>
