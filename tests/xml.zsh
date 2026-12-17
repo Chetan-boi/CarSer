@@ -51,7 +51,7 @@ convert_text_to_xml '<msg>&lt;tag&gt;</msg>'
 assert_eq "xml unescapes &lt; and &gt; entities" "<tag>" "$DATA[msg]"
 
 # --- XML: Comments & Declarations ---
-convert_text_to_xml '<~--- comment ---><a>1<\a>'
+convert_text_to_xml '<!-- comment --><a>1</a>'
 assert_eq "xml skips leading comment" "1" "$DATA[a]"
 
 convert_text_to_xml '<root><!-- inner --><a>1</a></root>'
