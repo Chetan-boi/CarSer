@@ -98,7 +98,7 @@ xml_lex() {
         continue
       fi
       word=""
-      while (( pos <= len )) && [[ ${input[$pos]} != [[:space:]=\/\>\"\'<] ]]; do
+      while (( pos <= len )) && [[ ${input[$pos]} != [[:space:]=/\>\"\'\<] ]]; do # No idea why this wasnt working lol
         word+="${input[$pos]}"
         (( pos++ ))
       done
