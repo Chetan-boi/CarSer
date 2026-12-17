@@ -17,6 +17,23 @@ xml_lex() {
       continue
     fi
 
+    # NOTE: Skip XML declarations / processing instructions (<? ... ?>)
+    if (( in_tag == 0 )) && [[ "${input[$pos,$((pos+1))]}" == "<?" ]]; then
+      (( pos += 2 ))
+      while (( pos <= len )) && [[ "${input[$pos,$((pos+1))]}" != "?>" ]]; do
+        if [[ ${input[$pos]} == $'\n' ]]; then
+          (( line_no++ ))
+        fi
+        (( pos++ ))
+      done
+      if (( pos > len )); then
+        print -u2 "Unclosed declaration at line $line_no"
+        return 1
+      fi
+      (( pos += 2 ))
+      continue
+    fi
+
     # NOTE: Skip XML Comments (<!-- ... -->)
     if [[ "${input[$pos,$((pos+3))]}" == "<!--" ]]; then
       (( pos += 4 ))

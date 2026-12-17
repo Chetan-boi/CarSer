@@ -1,3 +1,15 @@
+# Decodes the predefined XML entities. Result is left in $REPLY (no subshell).
+# NOTE: &amp; must be decoded last so "&amp;lt;" becomes "&lt;", not "<".
+xml_unescape() {
+  local s="$1" q='"' a="'"
+  s="${s//&lt;/<}"
+  s="${s//&gt;/>}"
+  s="${s//&quot;/$q}"
+  s="${s//&apos;/$a}"
+  s="${s//&amp;/&}"
+  REPLY="$s"
+}
+
 xml_parse() {
   typeset -gA DATA=()
   local -a parents=()
@@ -45,7 +57,8 @@ xml_parse() {
       print -u2 "Duplicate attribute at line ${token_lines[i]} : $full_key"
       return 1
     fi
-    DATA[$full_key]="${tokens[i+2]#STR:}"
+    xml_unescape "${tokens[i+2]#STR:}"
+    DATA[$full_key]="$REPLY"
     (( i += 3 ))
   done
 
@@ -66,8 +79,13 @@ xml_parse() {
     fi
     tag="${next#NAME:}"
 
-    if (( ${#parents} == 0 )) || [[ ${parents[-1]} != "$tag" ]]; then
-      print -u2 "Mismatched closing tag at line ${token_lines[i]} : </$tag>"
+    if (( ${#parents} == 0 )); then
+      print -u2 "Unexpected closing tag at line ${token_lines[i]} : </$tag>"
+      return 1
+    fi
+
+    if [[ ${parents[-1]} != "$tag" ]]; then
+      print -u2 "Mismatched tag at line ${token_lines[i]} : expected ${parents[-1]}, got $tag"
       return 1
     fi
 
@@ -81,6 +99,7 @@ xml_parse() {
     fi
 
     value="${tok#TEXT:}"
+    value="${value%"${value##*[![:space:]]}"}"
     full_key="${(j:.:)parents}"
 
     if [[ -v DATA[$full_key] ]]; then
@@ -88,7 +107,8 @@ xml_parse() {
       return 1
     fi
 
-    DATA[$full_key]="$value"
+    xml_unescape "$value"
+    DATA[$full_key]="$REPLY"
     (( i++ ))
 
   else
