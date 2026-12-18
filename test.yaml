@@ -1,0 +1,15 @@
+---
+# Server Configuration
+title: "TCP Server"
+
+server:
+  host: 127.0.0.1
+  ports:
+    - 8080
+    - 8081
+  ssl: true
+
+database:
+  name: carser_db
+  timeout: 30 # seconds
+  tags: [primary, local]

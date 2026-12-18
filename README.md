@@ -1,21 +1,17 @@
 # CarSer
-A TOML parser wirtten from scratch in pure Zsh
-
-# Features
-- Supports comments (Both inline and full-line)
-- Understands Quotes
-- Shows errors with line numbers
-- Catches duplicate keys and tables
+A multi-purpose parser written from scratch in pure Zsh
+It reads TOML, JSON, INI, XML and YAML files and prints them as `key = value` lines.
 
 # Installation
-
-```Zsh
+```zsh
 git clone https://github.com/Chetan-boi/CarSer.git
 cd CarSer
 chmod +x bin/CarSer
 
+mkdir -p ~/.local/bin
 ln -sf "$PWD/bin/CarSer" ~/.local/bin/carser
 ```
+Make sure `~/.local/bin` is on your `PATH`.
 
 # Usage
 Given a simple config.toml

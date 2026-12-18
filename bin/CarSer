@@ -8,7 +8,7 @@ main() {
   # NOTE: Make sure arguments are passed
   # NOTE: Make sure the user passed a file argument and that the file actually exists (-f)
   if (( $# == 0 )) || [[ ! -f "$1" ]]; then
-    print -u2 "usage: carser <file.toml>"
+    print -u2 "usage: carser <file>"
     return 1
   fi
 
