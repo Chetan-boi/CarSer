@@ -21,6 +21,8 @@ main() {
     format="ini"
   elif [[ $1 == *.xml ]]; then
     format="xml"
+  elif [[ $1 == *.yaml ]]; then
+    format="yaml"
   else
     print -u2 "Unsupported file type: $1"
     return 1
